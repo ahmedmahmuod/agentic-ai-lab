@@ -1,45 +1,45 @@
-# CopilotKit Angular + Node demo
+# CopilotKit Angular + Node Demo
 
-واجهة المحادثة تستخدم CopilotKit Popup مباشرة، من دون واجهة مخصصة أو طبقة SSE يدوية في Angular. وكيل Node يحاكي إجابة AI ويرسل أحداث AG-UI، ولا يحتاج إلى API key.
+A local playground for CopilotKit with an Angular frontend and a Node.js agent server. The agent simulates AI responses and streams them with AG-UI over Server-Sent Events. No API key or paid service is required.
 
-## التشغيل
+## Run the project
 
-Terminal أولى:
+Start the server in one terminal:
 
 ```powershell
 cd server
 npm run dev
 ```
 
-Terminal ثانية:
+Start the Angular app in a second terminal:
 
 ```powershell
 cd client
 npm start
 ```
 
-افتح `http://localhost:4200` واضغط زر CopilotKit العائم لإرسال سؤال. السيرفر على `http://localhost:3001`.
+Open `http://localhost:4200` and use the CopilotKit popup. The server listens on `http://localhost:3001`.
 
-## الربط
+## How it is connected
 
-- `client/src/app/app.config.ts` يضبط `provideCopilotKit` و`HttpAgent` على `/api/agent`.
-- `client/src/app/app.html` يعرض `<copilot-popup />`، وهو Popup الجاهز من CopilotKit.
-- `client/src/styles.scss` يستورد تنسيقات CopilotKit الرسمية.
-- `server/index.ts` يستقبل AG-UI request ويرسل أحداث `RUN_STARTED` و`TEXT_MESSAGE_*` و`RUN_FINISHED` عبر SSE.
+- `client/src/app/app.config.ts` registers `provideCopilotKit`, the default `HttpAgent`, and static starter suggestions.
+- `client/src/app/app.html` renders CopilotKit's `<copilot-popup />` component.
+- `client/src/styles.scss` imports CopilotKit's prebuilt styles.
+- `server/index.ts` accepts AG-UI requests at `/api/agent` and streams `RUN_STARTED`, `TEXT_MESSAGE_*`, and `RUN_FINISHED` events.
 
-الوكيل محاكاة بسيطة. لا يتصل بنموذج حقيقي ولا ينفذ tools أو RAG. عند ربط AI حقيقي، استبدل منطق نص المحاكاة داخل `/api/agent` مع إبقاء تدفق أحداث AG-UI.
+The server currently returns a simulated response. It does not call an LLM, perform RAG, or execute tools. To connect a real model, replace the mock response logic in `/api/agent` while keeping the AG-UI event flow.
 
-## تحقق من السيرفر
+## Check the server
 
 ```powershell
 curl.exe http://localhost:3001/health
 ```
 
-## بناء Angular
+## Build Angular
 
 ```powershell
 cd client
 npm run build
 ```
 
-اعتماد CopilotKit يزيد حجم الحزمة الأولية. راجع خرج البناء عند تقييم التطبيق للإنتاج.
+CopilotKit adds considerable size to the initial bundle. Review the build output when evaluating a production deployment.
